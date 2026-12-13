@@ -1,0 +1,17 @@
+{
+  "name": "wingtide",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "An original hydroplane racing game with local split-screen and replays",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/skid.mjs && node test/audit.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}
