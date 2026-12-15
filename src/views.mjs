@@ -258,7 +258,7 @@ function pausePanel(a){
 function credits(a){
  return `<div class="credits">
  <h3>浪尖飞行社 <i>WINGTIDE</i></h3>
- <p>原创水上街机竞速 · 1.2<br>封面与航线均由游戏引擎渲染。赤潮警报为非官方致敬，使用原创艇体和机甲。</p>
+ <p>原创水上街机竞速 · 1.3<br>封面与航线均由游戏引擎渲染。赤潮警报为非官方致敬，使用原创艇体和机甲。</p>
  <h3>音楽：魔王魂　<i>maou.audio</i></h3>
  <div class="playlist">${BGM.map((name,i)=>button('trackSong-'+i,'<b>'+pad(i+1)+'</b>'+name+icon('play'),'smallbtn song'+(a.musicPick===i?' sel':''))).join('')}</div>
  <p>海浪录音　transitking · Water Waves（CC0）<br>环境贴图　Poly Haven（CC0）<br>队徽与道具图标　Tabler Icons（MIT）<br>三维渲染　Three.js（MIT）<br>字体　Noto Sans SC / Barlow Condensed（OFL）</p>

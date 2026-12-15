@@ -163,7 +163,19 @@ export class Stage {
   const roll=motion*(r.cameraSway*-.152+clamp(course.curve(r.s)*1.93,-.035,.035)+bump*Math.sin(72*t)*.095+r.snap*r.driftSide*.018);
   cam.aspect=aspect;cam.fov=fov;cam.near=.195;
   cam.rotation.set(-pitch,-yaw,roll,'YXZ');
+  if(r.cheer>0)this.salute(r,cam,base,rot,radius,lift,motion);
   cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ }
+ // After the line the boom swings past the beam and settles ahead of the bow.
+ salute(r,cam,base,rot,radius,lift,motion){
+  const k=smooth(clamp(r.cheer/1.75)),aim=smooth(clamp(r.cheer/.62));
+  const turn=rot+(motion<.42?1.2:2.52)*k+.035*r.cheer*k,form=r.form||0,reach=lerp(radius,10.2+6.6*form,k);
+  cam.position.set(base.x-Math.sin(turn)*reach,lerp(lift,2.75+.9*form,k)+r.y,base.z+Math.cos(turn)*reach);
+  const from=cam.quaternion.clone();
+  cam.up.set(0,1,0);cam.lookAt(base.x,lerp(1.7,1.95+2.5*form,k)+r.y,base.z);
+  const to=cam.quaternion.clone();
+  cam.quaternion.copy(from).slerp(to,aim);
+  cam.fov=lerp(cam.fov,47,k);
  }
  // Return screen-space coordinates in the local HUD for a world-space signal.
  project(id,s,x,y){
@@ -191,13 +203,13 @@ export class Stage {
    const cam=this.cams[director?0:r.id],area=viewport(this.w,this.h,sim.duo&&!director,director?0:r.id);
    const {x,w,h}=area,y=this.h-area.y-h;
    const ratio=w/h;
-   const reverse=director?director.direct(r,cam,ratio,opts):false;
+   const reverse=director?director.direct(r,cam,ratio,opts):r.cheer>.45;
    if(!director)this.camera(r,cam,ratio,opts,t);
    this.env.update(r,t,q,reverse,opts.motion);
    this.encounters.update(r,t,reverse);
    for(const other of sim.racers){
     const model=this.boats[other.id],ds=other.s-r.s;
-    model.visible=other===r||ds>(director?-215:-6.45)&&ds<Math.min(q?260:173,u.uDist.value*.85);
+    model.visible=other===r||ds>(director||reverse?-215:-6.45)&&ds<Math.min(q?260:173,u.uDist.value*.85);
     if(model.visible)for(const jt of model.userData.jets)jt.nozzle.visible=ds<(q?139:69);
    }
    this.fx.update(r,h,q,t,opts.motion);

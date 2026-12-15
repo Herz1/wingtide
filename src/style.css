@@ -9,6 +9,7 @@ body{color:white;background:#062345;font:700 1.35rem/1.35 var(--face);overscroll
 #hud{z-index:3}
 #view{z-index:4}
 #app[data-screen=race] :is(#gl,#hud){display:block}
+#app[data-screen=results] #gl{display:block}
 #app[data-screen=hangar] #gl{display:block;left:33%;top:9%;width:67%;height:68%}
 #app[data-screen=loading] #gl{display:block;opacity:0}
 #backdrop{background-repeat:no-repeat;background-size:cover;background-position:center}
@@ -208,7 +209,7 @@ i{font-style:normal}
 .tap small{font-weight:900;font-size:calc(var(--size)*.156)}
 .tap:is(.left,.right) small{display:none}
 .tap.pressed,.tap:active{background:var(--red);color:white;transform:scale(.96)}
-.results{background:linear-gradient(112deg,#042246f7 0%,#02305ae6 52%,#0c3153af 90%)}
+.results{background:linear-gradient(100deg,#042246f2 0%,#03305ad9 30%,#0430583d 52%,#04284a8c 74%,#04224699 100%)}
 .resultCore{width:min(87%,98rem);height:80%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) 20%;column-gap:3.48rem}
 .performance{align-self:center}
 .performance h1{color:var(--sun);font-size:5.95rem;margin:1.4rem 0 .8rem;line-height:1.15;letter-spacing:-.23rem}
@@ -328,7 +329,8 @@ input[type=range]{accent-color:var(--blue);height:2rem;flex:1;min-width:8rem;tou
 .red .homeChoice.picked:before{position:absolute;right:.12rem;bottom:0;left:0;height:.31rem;content:"";background:repeating-linear-gradient(-63deg,#fa281a 0 .72rem,#ffb89b .74rem 1.01rem)}
 .red :is(.square,.flat,.ship-tag){border-radius:.16rem;background:#2d050de8;border-color:#fb836d8c;color:#fff4e8}
 .red .chip{color:var(--paper)}
-.red .print,.red .journal,.red .results,.red .loading{background:linear-gradient(111deg,#250913f5,#53111bed 61%,#53000595)}
+.red .results{background:linear-gradient(100deg,#250913f2 0%,#4a0f1ad9 30%,#5300002e 52%,#3a08108c 100%)}
+.red .print,.red .journal,.red .loading{background:linear-gradient(111deg,#250913f5,#53111bed 61%,#53000595)}
 .red[data-screen=hangar]{background:radial-gradient(ellipse at 72% 23%,#ff9c77,#ea3125 47%,#460621 99%)!important}
 .red .route:not(.chosen){background:#310713da}
 .red .route{border-radius:0}

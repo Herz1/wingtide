@@ -32,7 +32,9 @@ class Ink {
      #ifdef DOTS
      vec2 p=gl_PointCoord-.5;
      float d=dot(p,p);
-     gl_FragColor.a*=1.-smoothstep(.089,.247,d);
+     float core=1.-smoothstep(.0,.085,d),halo=1.-smoothstep(.02,.247,d);
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),core*.62);
+     gl_FragColor.a*=halo*halo*.72+core*.5;
      #else
      if(vFoam.z<.06){
       vec2 p=vFoam.xy;
@@ -240,7 +242,9 @@ export class Spray {
        }
       }
       if(j<18&&(c.thrust>.08||c.y>.6||c.drift>.12||flare>.06)){
-       const strength=(.32+.58*c.thrust+flare*.4+clamp(c.drift*1.84)*.45)*(1-j/18);
+       // Airborne ribbons pass right beside the lens. Thin them before they do.
+       const near=human&&!r.cheer?clamp(c.y/2.2)*clamp((j/30*c.v-3)/7):0;
+       const strength=(.32+.58*c.thrust+flare*.4+clamp(c.drift*1.84)*.45)*(1-j/18)*(1-.86*near);
        tr.quad(last[4],last[5],pts[5],pts[4],human?0xf3ffff:0xafffff,strength);
        tr.quad(last[4],last[6],pts[6],pts[4],trailCol,strength);
        if(human||quality>0)tr.quad(last[6],last[7],pts[7],pts[6],trailCol,strength*.4,true);
@@ -283,7 +287,14 @@ export class Spray {
    for(let i=0;i<42;i++){
     const [a,b,c,d]=this.grains[i],k=a*tau;
     const r=kind==='bump'?1+b*age*8:3.73+age*b*9.47;
-    dots.v(...local(p,r*Math.cos(k),p.y+Math.sin(k)*r+age*3,age*(6-18*d)),kind==='bump'?0xff5532:i%2?0xfff875:0xfff5cd,1-age/.72,.096+c*.33);
+    const hit=kind==='bump',fade=1-age/.72,tint=hit?0xff5532:i%2?0xfff875:0xfff5cd;
+    const y=p.y+Math.sin(k)*r+age*3-age*age*(hit?9:4),z=age*(6-18*d);
+    dots.v(...local(p,r*Math.cos(k),y,z),tint,fade,.05+c*c*.21);
+    // Each spark drags a short tapered streak back toward the impact.
+    const back=r-(.5+1.9*b)*fade,w=.035+.05*c;
+    tr.v(...local(p,r*Math.cos(k)-w*Math.sin(k),y+w*Math.cos(k),z),tint,fade);
+    tr.v(...local(p,r*Math.cos(k)+w*Math.sin(k),y-w*Math.cos(k),z),0xffffff,fade);
+    tr.v(...local(p,back*Math.cos(k),y+(back-r)*Math.sin(k),z),tint,0);
    }
   }
   for(const o of sim.course.objs){

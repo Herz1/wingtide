@@ -219,7 +219,19 @@ function bar(g,r,w,h,c,sim,space){
 function message(g,r,w,h,t,sim,opt,small,touch,controller){
  const x=w*.5;
  if(r.finish){
-  text(g,'冲线！',x,h*.4,65,yellow,'center',9,true);return;
+  const u=r.cheer||0,win=r.rank===1,k=1-(1-clamp(u/.26))**3;
+  if(r.rank<=3&&u)confetti(g,w,h,u,opt.motion);
+  if(u<.95){
+   g.globalAlpha=clamp((.95-u)*7);
+   text(g,'冲线！',x,h*.4,65*(1.55-.55*(u?k:1)),yellow,'center',9,true);g.globalAlpha=1;
+  }else{
+   const e=1-(1-clamp((u-.95)/.3))**3,y=h*(small?.2:.225);
+   g.globalAlpha=e;
+   text(g,win?'冠军！':'第 '+r.rank+' 名',x,y,(small?56:84)*(1.5-.5*e),win?yellow:paper,'center',11,true);
+   text(g,timeStr(r.finish),x,y+(small?42:52),small?31:42,paper,'center',6);
+   g.globalAlpha=1;
+  }
+  return;
  }
  if(t<.65){
   const count=t<0?Math.min(3,Math.ceil(-t)):0;
@@ -325,15 +337,74 @@ function dangerCue(g,sim,r,stage,w,h,t){
   g.restore();
  }
 }
+// A thrown blot: lobed rim, satellite drops along the throw, runs that lengthen.
+function splat(g,x,y,rad,j,age){
+ const ray=k=>rays[(j*13+k)%rays.length];
+ g.save();g.translate(x,y);
+ const body=g.createRadialGradient(-rad*.3,-rad*.4,rad*.1,0,0,rad*1.5);
+ body.addColorStop(0,'#3d2f74');body.addColorStop(.45,'#1d1740');body.addColorStop(1,'#0c0a20');
+ g.fillStyle=body;g.beginPath();
+ const n=26,p=[];
+ for(let i=0;i<n;i++){
+  const q=ray(i),spike=q[1]>.66?.1+.85*q[2]**2:.09*q[2]-.04;
+  const a=tau*(i+.5*q[3])/n,R=rad*(.92+spike);
+  p.push([Math.cos(a)*R,Math.sin(a)*R]);
+ }
+ for(let i=0;i<n;i++){
+  const [ax,ay]=p[i],[bx,by]=p[(i+1)%n];
+  if(!i)g.moveTo((p[n-1][0]+ax)/2,(p[n-1][1]+ay)/2);
+  g.quadraticCurveTo(ax,ay,(ax+bx)/2,(ay+by)/2);
+ }
+ g.fill();
+ for(let i=0;i<3;i++){
+  const q=ray(i+30),dx=rad*(q[1]-.5)*1.25,len=rad*(.75+q[2]*1.5)*(.25+.75*age),wd=rad*(.07+.06*q[3]);
+  g.beginPath();g.moveTo(dx-wd*1.7,rad*.45);
+  g.quadraticCurveTo(dx-wd*.7,rad*.8,dx-wd*.7,rad*.7+len);
+  g.arc(dx,rad*.7+len,wd,Math.PI,0,true);
+  g.quadraticCurveTo(dx+wd*.7,rad*.8,dx+wd*1.7,rad*.45);g.fill();
+ }
+ for(let i=0;i<8;i++){
+  const q=ray(i+40),a=q[0],d=rad*(1.45+.8*q[1]);
+  g.beginPath();g.ellipse(Math.cos(a)*d,Math.sin(a)*d,rad*(.07+.13*q[2]),rad*(.05+.07*q[2]),a,0,tau);g.fill();
+ }
+ g.fillStyle='#a99cff';g.globalAlpha*=.34;
+ g.beginPath();g.ellipse(-rad*.36,-rad*.44,rad*.26,rad*.085,-.6,0,tau);g.fill();
+ g.restore();
+}
+const paperbits=['#ffe641','#ff5728','#60fff1','#fffefa','#ff7bc0'];
+function confetti(g,w,h,t,motion){
+ const n=motion<.42?40:150;
+ for(let i=0;i<n;i++){
+  const [a,b,c,d]=rays[i%rays.length],k=(i*.6180339)%1,side=i%2?1:-1;
+  const u=t-.16-.22*c;if(u<0)continue;
+  // Two cannons from the lower corners, then a slow flutter.
+  const drag=1-Math.exp(-2.3*u);
+  const x=w*(.5-side*.56)+side*w*(.1+.62*k)*drag+Math.sin(u*3+a)*11;
+  const y=h*1.02-h*(.62+.62*b)*drag+h*.115*u*u*(.6+.6*d);
+  if(y>h+20)continue;
+  g.save();g.translate(x,y);g.rotate(a+u*(2+5*c)*side);g.scale(1,Math.cos(u*(5+6*d)+a));
+  g.globalAlpha=clamp((3.5-u)*2);g.fillStyle=paperbits[i%5];
+  g.fillRect(-5-3*b,-3.4,10+6*b,6.8);g.restore();
+ }
+}
+// Course title, shown on the grid and gone before the light turns yellow.
+function titleCard(g,c,w,h,t,small){
+ if(t>-.62||small)return;
+ const k=1-(1-clamp((t+3.06)/.42))**3,out=clamp((-.62-t)/.24);
+ g.save();g.globalAlpha=Math.min(k,out);g.translate(-70*(1-k)-46*(1-out),h*.8);
+ panel(g,38,-39,7,91,yellow,14);
+ text(g,c.en,66,-22,21,yellow,'left',4);
+ text(g,c.name,62,27,50,paper,'left',8,true);
+ text(g,(c.length/1000).toFixed(2)+' km',60,54,23,mint,'left',4);
+ g.restore();
+}
 function lens(g,w,h,t,r,sim,opts){
  rainFX(g,w,h,Math.max(0,sim.t),sim.seaState,sim.red,opts.motion);
  if(r.ink>0){
-  g.save();g.globalAlpha=clamp(r.ink*2.4)*.91;
+  g.save();g.globalAlpha=clamp(r.ink*2.4)*.95;
   for(let j=0;j<9;j++){
    const a=rays[j][0],rad=w*(.026+rays[j][2]*.054);
-   const x=w*.5+w*.39*Math.cos(a),y=h*.41+h*.36*Math.sin(a)+h*.06*(1.9-r.ink);
-   disk(g,x,y,rad,'#191533');
-   for(let i=0;i<7;i++)disk(g,x+rad*1.31*Math.cos(rays[i][0]),y+rad*1.24*Math.sin(rays[i][0]),rad*rays[i][2]*.58,'#191533');
+   splat(g,w*.5+w*.39*Math.cos(a),h*.41+h*.36*Math.sin(a),rad,j,clamp((1.9-r.ink)/1.9));
   }
   g.restore();
  }
@@ -409,11 +480,11 @@ export class Dash{
    if(sim.red){
     g.fillStyle='#fa2619';g.fillRect(0,0,6,97);
     g.fillStyle='#fff';g.fillRect(7,0,2,97);
-    if(!skinny&&r.hitAge>.84){panel(g,w*.5-70,83,140,22,'#cd1714',0);text(g,'R E D   /   0 8',w*.5,100,17,paper,'center',0,false,false)}
+    if(!skinny&&!r.finish&&r.hitAge>.84){panel(g,w*.5-70,83,140,22,'#cd1714',0);text(g,'R E D   /   0 8',w*.5,100,17,paper,'center',0,false,false)}
    }
    const controller=Array.isArray(padActive)?padActive[r.id]:padActive;
-   cargo(g,sim,r,t,w,h,skinny,showTouch,controller,opts);
-   if(!showTouch&&!skinny&&opts.guide){g.save();g.translate(96,h-65);pathAhead(g,r,course,sim.racers,.97);g.restore()}
+   if(!r.finish)cargo(g,sim,r,t,w,h,skinny,showTouch,controller,opts);
+   if(!showTouch&&!skinny&&opts.guide&&!r.finish&&(sim.t>-.45||sim.duo)){g.save();g.translate(96,h-65);pathAhead(g,r,course,sim.racers,.97);g.restore()}
    if(!r.finish){
     g.save();
     if(mobile)g.translate(w*.5,h-(vert?292:94));
@@ -446,6 +517,7 @@ export class Dash{
    }
    if(opts.guide)dangerCue(g,sim,r,st,w,h,t);
    driftMeter(g,r,w,h,t,opts.motion);
+   if(!sim.duo)titleCard(g,course,w,h,sim.t,skinny);
    message(g,r,w,h,sim.t,sim,opts,skinny,showTouch,controller);
    g.restore();
   }

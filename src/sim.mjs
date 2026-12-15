@@ -450,6 +450,23 @@ export class Race {
    if(this.record){this.record.time=this.humans[0].finish;this.record.frames.push(ghostFrame(this.humans[0]))}
   }
  }
+ // One live step of the celebration. Rivals advance exactly as classify() would
+ // advance them, so the standings do not depend on how long it is shown.
+ coast(){
+  this.t+=STEP;
+  updateWorld(this,STEP);
+  for(const r of this.racers){
+   if(!r.finish)this.drive(r,pilot(r,this));
+   else if(r.human){
+    r.cheer=(r.cheer||0)+STEP;
+    r.v*=1-STEP*.95;r.s+=r.v*STEP;
+    r.x*=.996;r.lean*=.94;r.roll*=.94;r.y*=.94;r.pitch*=.95;r.yaw*=.95;r.dx*=.95;
+    r.thrust*=.985;r.turbine=r.kick=r.heat=0;r.jumping=false;
+    r.hitAge+=STEP;r.landAge+=STEP;
+   }
+  }
+  this.separate();this.rank();
+ }
  // Run remaining CPU opponents through the same fixed-step physics after the
  // humans cross. No time estimates enter the championship standings.
  classify(){

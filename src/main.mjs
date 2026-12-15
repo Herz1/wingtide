@@ -18,6 +18,7 @@ const sound=new Sound(a.opts);
 const controls=new Input(a,act,activate);
 const hud=new Dash($('hud'));
 let stage,needsPaint=true,lock=0,autoT=0,frameTime=0,acc=0,finishWait=0,real=0,frames=0;
+let release=false;
 let previous=performance.now(),lastDraw=0,playTime=0,boot=0,frozen=false,cancelLoad=0;
 const nextFrame=()=>new Promise(ok=>requestAnimationFrame(()=>ok()));
 // CSS can lazily load a unicode-range when it sees DOM text. Our title,
@@ -253,11 +254,12 @@ async function begin(){
 function afterFinish(){
  if(a.page!=='race')return;
  const race=a.race;
- a.tape?.end(race);race.classify();
+ if(!a.tape?.results)a.tape?.end(race);
+ race.classify();
  a.round=commit(a,race);sound.stopEngines();
  const win=race.order[0].human;
  setPage('results');
- sound.fanfare(win);if(a.round.unlocked.length)alertUser('新涂装 · '+a.round.unlocked.map(v=>v.name).join('、'));
+ if(finishWait<.1)sound.fanfare(win);if(a.round.unlocked.length)alertUser('新涂装 · '+a.round.unlocked.map(v=>v.name).join('、'));
 }
 async function review(){
  const id=++cancelLoad;
@@ -523,8 +525,14 @@ function loop(now){
   while(acc+1e-8>=STEP&&!race.finished){tick(controls.sample(race.duo));acc-=STEP}
   sound.motor(race);drawGame();
  }else{
-  finishWait+=dt;playTime+=dt*.18;
-  if(finishWait>.79)afterFinish();else drawGame();
+  if(!finishWait){a.tape?.end(race);sound.fanfare(race.order[0].human);release=false}
+  finishWait+=dt;acc+=dt;
+  while(acc+1e-8>=STEP){race.coast();playTime+=STEP;acc-=STEP;if(race.ticks++%4===0)stage.fx.record()}
+  race.events.length=0;sound.motor(race);
+  // A fresh press skips ahead. Holding boost across the line does not.
+  const press=controls.sample(race.duo).slice(0,race.humans.length).some(c=>c.gas);
+  if(!press)release=true;
+  if(finishWait>3.3||release&&press&&finishWait>.7)afterFinish();else drawGame();
  }
 }
 if(DEBUG_BUILD)window.__wing={
