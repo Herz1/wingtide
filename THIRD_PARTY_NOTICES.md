@@ -4,6 +4,8 @@
 
 Music used in the game only. Do not redistribute the recordings as an asset pack. The individual tracks and environment maps are credited in the README.
 
+The audio files in `docs/media/` are for use only within WINGTIDE.
+
 three
 
 The MIT License

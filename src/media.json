@@ -1,0 +1,37 @@
+{
+  "splash": {
+    "file": "splash-fdcded65.bin",
+    "bytes": 30682,
+    "sha256": "fdcded65956ed3701724b8cc6f7521df2338b3fa010d7ad8c032713d78e1ccfc"
+  },
+  "wash": {
+    "file": "wash-62f8aa65.bin",
+    "bytes": 49447,
+    "sha256": "62f8aa657e4a5a05019e7009307f1ee08e147e2f6ed39171e92096985a027288"
+  },
+  "menu": {
+    "file": "menu-71a95c77.bin",
+    "bytes": 3097083,
+    "sha256": "71a95c77800ca00565bafce758059401491361235d9666a236d5661228963a68"
+  },
+  "music0": {
+    "file": "music0-a75d618b.bin",
+    "bytes": 1865459,
+    "sha256": "a75d618be7b0c09154fa8fb5eb5a11be363b8424130751a954bb92a64882d544"
+  },
+  "music1": {
+    "file": "music1-bdc51fcc.bin",
+    "bytes": 2119798,
+    "sha256": "bdc51fccb28ded663ff56a359ca024e6b7725619fa20b2e32c58d0d85e7be475"
+  },
+  "music2": {
+    "file": "music2-d0787619.bin",
+    "bytes": 1704535,
+    "sha256": "d07876195dce5792ce72b23d19d90eb5ab1314f381f5914c0b13f8e73994c607"
+  },
+  "music3": {
+    "file": "music3-bf8005b0.bin",
+    "bytes": 1778655,
+    "sha256": "bf8005b0dddb6229e8b3f579dc5262b391f44e85415bd309e59607706327909b"
+  }
+}

@@ -6,7 +6,7 @@
   "description": "An original hydroplane racing game with local split-screen and replays",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/skid.mjs && node test/audit.mjs"
+    "test": "node test/skid.mjs && node test/audit.mjs && node test/media.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
