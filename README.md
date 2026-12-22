@@ -26,7 +26,7 @@ Esc 暂停。计时赛关闭道具，记录按航线、天气和方向分开保�
 
 ## 开发
 
-使用 Node.js 22 或更高版本。运行 `npm ci` 安装依赖，`npm test` 检查漂移、短跳、按键映射、航线和模拟，`npm run build` 生成网页。保留 `docs/index.html` 内的媒体和字体区块，构建器会用源码更新运行时。可用 `python -m http.server 8080 -d docs` 在本地预览。
+使用 Node.js 22 或更高版本。运行 `npm ci` 安装依赖，`npm test` 检查漂移、短跳、按键映射、航线、模拟和音频加载。运行 `npm run build` 从 `src/` 重新生成 `docs/index.html`，无需保留旧网页。字体仍内嵌在网页中，游戏按 `src/media.json` 清单从 `docs/media/` 按需加载音频。可用 `python -m http.server 8080 -d docs` 在本地预览。
 
 ## 素材
 

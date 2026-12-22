@@ -135,7 +135,7 @@ function setup(mode=a.mode){
  a.mode=mode;
  if(mode==='cup'){a.backTrack=a.config.track;a.config.track=0;a.cup=newCup()}
  if(mode==='duo'&&a.config.hull===a.config.second)a.config.second=a.config.hull===1?0:1;
- sound.stopEngines();setPage('setup');art(a.config.track).catch(()=>{});
+ sound.stopEngines();setPage('setup');preloadRoute(a.config.track);
 }
 function fail(reason){
  console.error(reason);a.error=String(reason);
@@ -212,10 +212,14 @@ function change(k,v){
  else if(a.page!=='race'&&a.page!=='loading'&&(k==='muted'||k==='ghost'))render(k==='ghost'?'ghost':'audio',false);
  resize();
 }
+function preloadRoute(n){
+ art(n).catch(()=>{});
+ sound.preloadSong('music'+n);
+}
 function switchRoute(n){
  a.config.track=n;
  if(a.page==='setup'){
-  render(a.keyboard?'go':undefined,false);art(n).catch(()=>{});
+  render(a.keyboard?'go':undefined,false);preloadRoute(n);
  }
 }
 async function peek(i){
@@ -230,6 +234,7 @@ async function begin(){
  const start=performance.now(),again=a.page==='race'||a.page==='results';
  if(a.mode!=='cup')keep(a);else keep({...a,config:{...a.config,track:a.backTrack}});
  sound.stopEngines();sound.song('');sound.pause(false);
+ sound.preloadSong('music'+cfg.track);
  setPage('loading');await nextFrame();await nextFrame();
  if(id!==cancelLoad)return;
  try{
@@ -245,7 +250,7 @@ async function begin(){
   const pause=Math.max(0,(frozen?0:again?580:a.data.guided?1250:2450)-(performance.now()-start));
   await new Promise(res=>setTimeout(res,pause));
   if(id!==cancelLoad)return;
-  setPage('race');sound.enginesFor(race);sound.sample('music'+cfg.track);
+  setPage('race');sound.enginesFor(race);
   boot=performance.now();previous=boot;
   if(document.hidden)open('pause');
   drawGame();

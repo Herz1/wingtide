@@ -1,4 +1,11 @@
 import {clamp,lerp,rand} from './courses.mjs';
+import media from './media.json' with {type:'json'};
+
+async function loadSample(ctx,file){
+ const response=await fetch('./media/'+file);
+ if(!response.ok)throw Error('Audio HTTP '+response.status);
+ return ctx.decodeAudioData(await response.arrayBuffer());
+}
 
 const mod=(param,value,ctx,fade=.06)=>{
  if(param)param.setTargetAtTime(value,ctx.currentTime,fade);
@@ -50,14 +57,22 @@ export class Sound {
   (state?this.ctx.suspend():this.ctx.resume()).catch(()=>{});
  }
  async sample(tag){
-  if(!window.MEDIA[tag]&&window.wingMusic?.[tag])await window.wingMusic[tag];
-  if(!this.ctx||!window.MEDIA[tag])return null;
+  const file=media[tag]?.file;
+  if(!this.ctx||!file)return null;
   if(!this.cache.has(tag)){
-   const encoded=window.MEDIA[tag].split(',')[1],raw=atob(encoded),data=new Uint8Array(raw.length);
-   for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i);
-   this.cache.set(tag,this.ctx.decodeAudioData(data.buffer).catch(()=>null));
+   const request=loadSample(this.ctx,file).catch(()=>{
+    // A later selection may already have started another request for this tag.
+    if(this.cache.get(tag)===request)this.cache.delete(tag);
+    return null;
+   });
+   this.cache.set(tag,request);
   }
   return this.cache.get(tag);
+ }
+ preloadSong(name){
+  // Evict on selection so a slow menu download cannot evict the next course.
+  for(const key of this.cache.keys())if(key.startsWith('music')&&key!==name)this.cache.delete(key);
+  return this.sample(name);
  }
  async song(name){
   const c=this.ctx;if(!c||this.track===name)return;
@@ -69,15 +84,13 @@ export class Sound {
    this.musicNode=null;
   }
   if(!name)return;
-  const buf=await this.sample(name);
-  if(this.serial!==serial||!buf)return;
+  const buf=await this.preloadSong(name);
+  if(this.serial!==serial)return;
+  if(!buf){this.track='';return}
   const gain=link(c.createGain(),this.music),src=link(c.createBufferSource(),gain);
   src.buffer=buf;src.loop=true;gain.gain.value=0;
   mod(gain.gain,({menu:.62,music0:.63,music1:.72,music2:.66,music3:.68})[name]??.68,c,.14);src.start();
   this.musicNode={src,gain};
-  // Leave the menu and current course warm. Sweeping old songs keeps memory
-  // bounded when moving through an entire championship on a small device.
-  for(const key of this.cache.keys())if(key.startsWith('music')&&key!==name)this.cache.delete(key);
  }
  gain(v,out=this.sfx){
   const node=link(this.ctx.createGain(),out);
